@@ -1,0 +1,112 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Private Notes document v1",
+ "type": "object",
+ "required": [
+  "schemaVersion",
+  "type",
+  "content"
+ ],
+ "properties": {
+  "schemaVersion": {
+   "const": 1
+  },
+  "type": {
+   "const": "doc"
+  },
+  "content": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/node"
+   }
+  }
+ },
+ "$defs": {
+  "node": {
+   "type": "object",
+   "required": [
+    "type"
+   ],
+   "properties": {
+    "type": {
+     "enum": [
+      "paragraph",
+      "heading",
+      "bulletList",
+      "orderedList",
+      "taskList",
+      "listItem",
+      "taskItem",
+      "blockquote",
+      "codeBlock",
+      "table",
+      "tableRow",
+      "tableHeader",
+      "tableCell",
+      "image",
+      "attachment",
+      "noteLink",
+      "horizontalRule",
+      "hardBreak",
+      "unknown"
+     ]
+    },
+    "attrs": {
+     "type": "object"
+    },
+    "content": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/node"
+       },
+       {
+        "$ref": "#/$defs/text"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "text": {
+   "type": "object",
+   "required": [
+    "type",
+    "text"
+   ],
+   "properties": {
+    "type": {
+     "const": "text"
+    },
+    "text": {
+     "type": "string"
+    },
+    "marks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "enum": [
+         "bold",
+         "italic",
+         "underline",
+         "strike",
+         "code",
+         "link"
+        ]
+       },
+       "attrs": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

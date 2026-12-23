@@ -1,0 +1,439 @@
+openapi: 3.1.0
+info:
+  title: Private Notes sync service
+  version: 1.0.0
+  description: 'Signed requests: see docs/design/sync-protocol.md. CBOR structures are base64 encoded.'
+security:
+- DeviceSignature: []
+paths:
+  /v1/vaults:
+    post:
+      summary: Create a vault with the setup token
+      responses:
+        '201':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVault'
+      security: []
+  /v1/vaults/{vaultId}/roster:
+    get:
+      summary: Read roster entries
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Roster'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Append entry; fails if previous head changed
+      responses:
+        '201':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RosterEntry'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+  /v1/vaults/{vaultId}/invitations:
+    post:
+      summary: Create invitation
+      responses:
+        '201':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+  /v1/invitations/{invitationId}/join:
+    post:
+      summary: New device submits keys and MAC
+      responses:
+        '202':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Join'
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+      security: []
+  /v1/vaults/{vaultId}/invitations/{invitationId}:
+    get:
+      summary: Issuer reads join request
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Join'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+  /v1/vaults/{vaultId}/items/{itemId}:
+    put:
+      summary: Upload item (idempotent)
+      responses:
+        '201':
+          description: OK
+        '200':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Item'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Delivery status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemStatus'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+  /v1/vaults/{vaultId}/inbox:
+    get:
+      summary: Fetch items after cursor
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inbox'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: after
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+  /v1/vaults/{vaultId}/inbox/ack:
+    post:
+      summary: Acknowledge applied items
+      responses:
+        '200':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ack'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+  /v1/vaults/{vaultId}/blobs/{blobId}/chunks/{index}:
+    put:
+      summary: Upload encrypted chunk
+      responses:
+        '200':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: blobId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: index
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Download encrypted chunk
+      responses:
+        '200':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: vaultId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: blobId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: index
+        in: path
+        required: true
+        schema:
+          type: integer
+components:
+  securitySchemes:
+    DeviceSignature:
+      type: apiKey
+      in: header
+      name: X-PN-Signature
+  schemas:
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code: &id001
+          type: string
+        message: *id001
+    CreateVault:
+      type: object
+      required:
+      - setupToken
+      - vaultId
+      - genesisEntry
+      properties:
+        setupToken: *id001
+        vaultId: *id001
+        genesisEntry: &id002
+          type: string
+          format: byte
+    RosterEntry:
+      type: object
+      required:
+      - entry
+      properties:
+        entry: *id002
+    Roster:
+      type: object
+      required:
+      - entries
+      properties:
+        entries:
+          type: array
+          items: *id002
+    Invitation:
+      type: object
+      required:
+      - invitationId
+      - expiresAt
+      properties:
+        invitationId: *id001
+        expiresAt: *id001
+    Join:
+      type: object
+      required:
+      - deviceId
+      - signPublic
+      - kxPublic
+      - label
+      - mac
+      properties:
+        deviceId: *id001
+        signPublic: *id002
+        kxPublic: *id002
+        label: *id001
+        mac: *id002
+    Item:
+      type: object
+      required:
+      - header
+      - nonce
+      - ciphertext
+      - signature
+      properties:
+        header: *id002
+        nonce: *id002
+        ciphertext: *id002
+        signature: *id002
+    ItemStatus:
+      type: object
+      required:
+      - pending
+      - acknowledged
+      - expiresAt
+      properties:
+        pending:
+          type: array
+          items: *id001
+        acknowledged:
+          type: array
+          items: *id001
+        expiresAt: *id001
+    Inbox:
+      type: object
+      required:
+      - items
+      - more
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+            - cursor
+            - item
+            properties:
+              cursor: &id003
+                type: integer
+              item:
+                $ref: '#/components/schemas/Item'
+        more:
+          type: boolean
+    Ack:
+      type: object
+      required:
+      - throughCursor
+      properties:
+        throughCursor: *id003
