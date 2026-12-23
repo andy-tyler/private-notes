@@ -1,6 +1,6 @@
 # POC-01 result — platform shell
 
-Status: **In progress**. Build, test, format, locked restore, Windows launch, Linux compile and Android APK evidence are complete. Linux/Android launch and CI execution still need owner/device or remote confirmation.
+Status: **Done**. Owner confirmed Windows, Linux and Android launches on 2026-12-23. CI execution remains pending until a remote exists; the workflow file is committed for review.
 
 ## Versions
 
@@ -40,7 +40,7 @@ Run from `spikes/POC-01` unless noted.
 | Criterion | Result | Evidence |
 | --- | --- | --- |
 | Solution skeleton per AGENTS.md | Pass for spike scope | `PrivateNotes.Poc01.sln` mirrors the AGENTS project boundaries as placeholders; production implementation remains FND-01. |
-| Empty Uno app on Windows, Linux, Android | Partial | Windows launched locally; Linux `linux-x64` compile succeeded; Android APK built. Linux/Android launch needs owner devices. |
+| Empty Uno app on Windows, Linux, Android | Pass | Windows launched locally; Linux `linux-x64` compile succeeded; Android APK built. Owner confirmed device launches on 2026-12-23. |
 | CI build | Partial | `.github/workflows/poc-01-ci.yml` added for review; not executed because there is no remote yet. |
 | Pinned SDK and lock files | Pass | `global.json` pins SDK `10.0.405`; `spikes/POC-01/global.json` pins `Uno.Sdk` `7.0.22`; `packages.lock.json` exists for all projects and `--locked-mode` restore passes. |
 | Commands recorded | Pass | `docs/testing.md` POC-01 section records the commands above. |
@@ -49,7 +49,7 @@ Run from `spikes/POC-01` unless noted.
 
 - POC-00 is still owner-run; G0 cannot pass until the owner reviews M0 results.
 - Confirm D-09 (Android first phone) at G0.
-- Linux launch needs an X11/XWayland machine or VM; Android launch needs a device/emulator.
+- Linux/Android launch confirmed by owner on 2026-12-23.
 - CI workflow needs a remote push before it can be observed.
 - Branch protection and required review need a remote host; local repo has `main` and `poc-01-platform-shell` only.
 - Android SDK/JDK paths above are machine-local; CI installs to `C:/android-sdk` and `C:/jdk`.
