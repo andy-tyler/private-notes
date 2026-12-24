@@ -13,7 +13,7 @@ namespace PrivateNotes.Poc06.Keystore.Android;
 /// the AndroidKeyStore wraps the LMK. Blob layout: iv(12) || ciphertext||tag.
 /// Compile-checked for net10.0-android; device verification is an owner check.
 /// </summary>
-[SupportedOSPlatform("android")]
+[SupportedOSPlatform("android23.0")]
 public sealed class AndroidKeystoreProtector : IKeyProtector
 {
     private const string Alias = "PrivateNotes.LmkKey";
@@ -24,8 +24,8 @@ public sealed class AndroidKeystoreProtector : IKeyProtector
 
     public byte[] Protect(ReadOnlySpan<byte> plaintext)
     {
-        var cipher = Cipher.GetInstance(Transformation);
-        cipher.Init(CipherMode.EncryptMode, GetOrCreateKey());
+        var cipher = Cipher.GetInstance(Transformation)!;
+        cipher.Init(Javax.Crypto.CipherMode.EncryptMode, GetOrCreateKey());
         var iv = cipher.GetIV()!;
         var ct = cipher.DoFinal(plaintext.ToArray())!;
         var output = new byte[iv.Length + ct.Length];
@@ -38,8 +38,8 @@ public sealed class AndroidKeystoreProtector : IKeyProtector
     {
         if (protectedBlob.Length <= IvSize)
             throw new CryptographicException("malformed Android Keystore blob");
-        var cipher = Cipher.GetInstance(Transformation);
-        cipher.Init(CipherMode.DecryptMode, GetOrCreateKey(),
+        var cipher = Cipher.GetInstance(Transformation)!;
+        cipher.Init(Javax.Crypto.CipherMode.DecryptMode, GetOrCreateKey(),
             new GCMParameterSpec(128, protectedBlob[..IvSize].ToArray()));
         return cipher.DoFinal(protectedBlob[IvSize..].ToArray())!;
     }
@@ -54,7 +54,7 @@ public sealed class AndroidKeystoreProtector : IKeyProtector
         var generator = KeyGenerator.GetInstance(KeyProperties.KeyAlgorithmAes, "AndroidKeyStore")!;
         var spec = new KeyGenParameterSpec.Builder(
                 Alias,
-                KeyProperties.PurposeEncrypt | KeyProperties.PurposeDecrypt)
+                KeyStorePurpose.Encrypt | KeyStorePurpose.Decrypt)
             .SetBlockModes(KeyProperties.BlockModeGcm)
             .SetEncryptionPaddings(KeyProperties.EncryptionPaddingNone)
             .SetKeySize(256)

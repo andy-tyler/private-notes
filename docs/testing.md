@@ -67,6 +67,28 @@ docker run --rm -v "$PWD:/repo" -w /repo/spikes/POC-05 \
 
 Note: encrypted-database connection strings must use `Pooling=false` — Microsoft.Data.Sqlite pools by default and a pooled handle keeps the previous SQLCipher key (see `spikes/POC-05/RESULT.md`).
 
+### POC-06 key hierarchy and OS keystores
+
+Run from `spikes/POC-06` with .NET SDK `10.0.405`:
+
+```bash
+dotnet test PrivateNotes.Poc06.slnx
+```
+
+This runs all KAT, envelope, recovery and keystore tests. On non-Linux hosts the Secret Service test returns early; on Linux without a session bus it also returns early (passphrase fallback is the documented path).
+
+To exercise the **real** Secret Service path (gnome-keyring), run in Docker:
+
+```bash
+docker run --rm -v "$PWD:/repo" mcr.microsoft.com/dotnet/sdk:10.0 bash -c \
+  "apt-get update -qq && apt-get install -y -qq dbus dbus-x11 gnome-keyring dbus-user-session && \
+   cd /repo/spikes/POC-06 && dbus-run-session -- bash -c \
+   'echo -n \"\" | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1; \
+    sleep 1; dotnet test tests/PrivateNotes.Poc06.Tests'"
+```
+
+KAT vectors are regenerated with `python tools/gen_vectors.py` (requires `pynacl` and `cbor2`).
+
 ## Levels
 | Level | Covers |
 | --- | --- |

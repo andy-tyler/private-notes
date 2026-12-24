@@ -48,16 +48,23 @@ public class KeystoreTests
     }
 
     [Fact]
-    public void SecretService_ProbesWithoutCrashing_OnAnyPlatform()
+    public async Task SecretService_RoundTrips_WhenServiceAvailable()
     {
-        // Construction must fail cleanly (KeystoreUnavailableException) when no
-        // session bus/service exists — never throw raw DBus errors.
+        // Exercises the real Secret Service path when a session bus with an
+        // unlocked collection exists (e.g. gnome-keyring in a desktop session
+        // or dbus-run-session + gnome-keyring-daemon in CI). Skips cleanly
+        // otherwise — passphrase-only unlock is the documented fallback.
         if (!OperatingSystem.IsLinux()) return;
-        try
-        {
-            _ = SecretServiceProtector.Create();
-        }
-        catch (KeystoreUnavailableException) { }
+
+        SecretServiceProtector protector;
+        try { protector = await SecretServiceProtector.CreateAsync(); }
+        catch (KeystoreUnavailableException) { return; }
+
+        var lmk = RandomNumberGenerator.GetBytes(32);
+        protector.Protect(lmk);
+        var opened = protector.Unprotect([]);
+        Assert.Equal(lmk, opened);
+        await protector.DisposeAsync();
     }
 
     private static byte[] BuildVaultWith(IKeyProtector protector)
