@@ -14,9 +14,9 @@ P0 · Product · S · Depends: none · Status: Todo
 Use Anytype and Joplin for one week with non-sensitive notes; record failures and make a build/no-build decision.
 
 ### POC-01 Build the platform shell
-P0 · Platform · M · Depends: none · Status: Todo
+P0 · Platform · M · Depends: none · Status: Done
 
-Uno shell launches on Windows, Linux and Android; iOS compile check optional.
+Uno shell launches on Windows, Linux and Android; iOS compile check optional. Evidence: `spikes/POC-01/RESULT.md` (owner confirmed Windows, Linux and Android launches on 2026-12-23; CI workflow committed, execution pending remote).
 
 ### POC-02 Validate Linux desktop display compatibility
 P0 · Platform · M · Depends: POC-01 · Status: Todo
