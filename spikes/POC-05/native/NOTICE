@@ -1,0 +1,42 @@
+POC-05 native components — licence notices
+==========================================
+
+The sqlcipher shared libraries in native/out/ are built from the pinned
+sources below (see native/versions.env and native/Dockerfile). These
+components are bundled into the spike artifacts and their licences apply.
+
+SQLCipher Community Edition 4.21.0
+----------------------------------
+Copyright (c) 2008 - 2025, Zetetic LLC
+https://www.zetetic.net/sqlcipher/
+
+License: BSD-style licence (see the COPYING file in the source archive).
+SQLCipher Community Edition is licensed for commercial and non-commercial
+use; attribution is required. Source:
+https://github.com/sqlcipher/sqlcipher (tag v4.21.0)
+
+OpenSSL 3.5.10
+--------------
+https://www.openssl.org/
+
+License: Apache License 2.0. Copyright the OpenSSL Project authors.
+Source: https://github.com/openssl/openssl (tag openssl-3.5.10)
+
+SQLite (included in SQLCipher)
+------------------------------
+Public domain. https://www.sqlite.org/copyright.html
+
+Android NDK r27d (27.3.13750724)
+-------------------------------
+Android SDK License. Toolchain only — not shipped in the artifacts.
+
+mingw-w64 (win-x64 build toolchain inside the poc05-native Docker image)
+-----------------------------------------------------------------------
+GPL-2.0+ with runtime exception. Toolchain only — not shipped in the
+artifacts; the produced sqlcipher.dll links only system DLLs
+(ws2_32, bcrypt, crypt32) plus static libgcc/winpthread code.
+
+.NET packages referenced by the test project (not native, listed for
+completeness):
+  Microsoft.Data.Sqlite.Core 10.0.16 — MIT (dotnet/efcore)
+  SQLitePCLRaw.core / SQLitePCLRaw.provider.dynamic_cdecl 3.0.5 — Apache-2.0

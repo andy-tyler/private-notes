@@ -34,9 +34,9 @@ P0 · Documents · L · Depends: POC-03 · Status: Todo
 Round-trip a representative note between the app-owned versioned model and the chosen editor. Markdown export reports unsupported formatting.
 
 ### POC-05 Prove encrypted SQLite stack
-P0 · Persistence · L · Depends: POC-01 · Status: Todo
+P0 · Persistence · L · Depends: POC-01 · Status: Done
 
-Build SQLCipher from pinned source for Windows, Linux and Android; wrong key fails; no plaintext in database or journals; FTS5 and backup work; licence notice.
+Build SQLCipher from pinned source for Windows, Linux and Android; wrong key fails; no plaintext in database or journals; FTS5 and backup work; licence notice. Evidence: `spikes/POC-05/RESULT.md` (SQLCipher 4.21.0 + OpenSSL 3.5.10 built for win-x64/linux-x64/android-arm64; 4/4 tests pass on Windows and Linux; android-arm64 artifact verified as AArch64 ELF, on-device run not exercised).
 
 ### POC-06 Validate key hierarchy and OS keystores
 P0 · Security · L · Depends: POC-01 · Status: Todo

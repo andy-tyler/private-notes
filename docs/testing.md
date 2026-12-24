@@ -38,6 +38,35 @@ dotnet build src/Client/PrivateNotes.Poc01/PrivateNotes.Poc01.csproj \
 
 Windows desktop launch was verified by running `src/Client/PrivateNotes.Poc01/bin/Debug/net10.0-desktop/PrivateNotes.Poc01.exe` and confirming the process stayed up. Android produced `src/Client/PrivateNotes.Poc01/bin/Debug/net10.0-android/com.companyname.privatenotes_poc01-Signed.apk`; device launch is an owner check.
 
+### POC-05 encrypted SQLite stack
+
+Run from `spikes/POC-05`. Native libraries are built inside the `poc05-native` Docker image (Ubuntu 24.04 + mingw-w64 + Android NDK r27d); the spike directory is mounted at `/work`:
+
+```bash
+powershell native/build.ps1 -Target all   # or: docker run --rm -v "$PWD:/work" poc05-native /work/native/build.sh <target>
+```
+
+Targets: `linux-x64` → `native/out/linux-x64/sqlcipher.so`, `win-x64` → `native/out/win-x64/sqlcipher.dll`, `android-arm64` → `native/out/android-arm64/libsqlcipher.so`. Source archives are pinned by SHA-256 in `native/versions.env`.
+
+Tests need `POC05_SQLCIPHER_PATH` pointing at the built library for the current OS (otherwise the test walks up from the output directory looking for `native/out/<rid>/`).
+
+Windows:
+
+```powershell
+$env:POC05_SQLCIPHER_PATH = "$PWD\native\out\win-x64\sqlcipher.dll"
+dotnet test PrivateNotes.Poc05.slnx -c Release
+```
+
+Linux (Docker):
+
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo/spikes/POC-05 \
+  -e POC05_SQLCIPHER_PATH=/repo/spikes/POC-05/native/out/linux-x64/sqlcipher.so \
+  mcr.microsoft.com/dotnet/sdk:10.0 dotnet test tests/PrivateNotes.Poc05.Tests -c Release
+```
+
+Note: encrypted-database connection strings must use `Pooling=false` — Microsoft.Data.Sqlite pools by default and a pooled handle keeps the previous SQLCipher key (see `spikes/POC-05/RESULT.md`).
+
 ## Levels
 | Level | Covers |
 | --- | --- |

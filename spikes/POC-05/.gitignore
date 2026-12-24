@@ -1,0 +1,7 @@
+# POC-05 native build inputs and outputs are fetched/built locally.
+/deps/
+/build/
+/out/
+native/.deps/
+native/.build/
+native/out/
