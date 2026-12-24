@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PrivateNotes.Poc06.Crypto/PrivateNotes.Poc06.Crypto.csproj" />
+    <Project Path="src/PrivateNotes.Poc06.Keystore/PrivateNotes.Poc06.Keystore.csproj" />
+    <Project Path="src/PrivateNotes.Poc06.Keystore.Android/PrivateNotes.Poc06.Keystore.Android.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PrivateNotes.Poc06.Tests/PrivateNotes.Poc06.Tests.csproj" />
+  </Folder>
+</Solution>
