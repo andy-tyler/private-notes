@@ -1,0 +1,33 @@
+{
+  "algorithm": "HKDF-SHA256 (RFC 5869)",
+  "cases": [
+    {
+      "ikm": "25de6c1a29aa7b9c84f37d9cf5649832d578f04c2323b98bd9d38045714a0443",
+      "salt": "1bb32e4394851f353379829c37ad89a4d41593b7cdfd0782bd377e09d7aa622e",
+      "info": "706e2f76312f6462",
+      "length": 32,
+      "okm": "7a2282a6f21cae7f17d1ee580e46cbab6aca86c3b2336a01580af747ae0f7d34"
+    },
+    {
+      "ikm": "b718c3b19da7c097d665e3a1bc859264e6ce7e2be03de31ccf8aa0c7c5273e3c3430ef4ea9c650d83ad5f013bd2a985fa4f224a504346adebf4c89d26723219f",
+      "salt": "",
+      "info": "706e2f76312f6f626a656374",
+      "length": 32,
+      "okm": "545cd10dbddc199394ba8f3875bc76f0c84dfb489f2d22f5326b0d0fe54209c0"
+    },
+    {
+      "ikm": "a5c6a89d04370537bd741ffaa9aefafacfba5c31a57a1a8a22458b6383b42aa3",
+      "salt": "0000000000000000000000000000000000000000000000000000000000000000",
+      "info": "706e2f76312f7365616c",
+      "length": 48,
+      "okm": "1fb39db488523afe0bb240f633ccdba3bc664fb84f6fb57dc36d3d3aa625e1849eddafb71da3c793f1f149be925d8543"
+    },
+    {
+      "ikm": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "salt": "0000000000000000000000000000000000000000000000000000000000000000",
+      "info": "",
+      "length": 42,
+      "okm": "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8"
+    }
+  ]
+}

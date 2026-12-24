@@ -1,0 +1,23 @@
+{
+  "algorithm": "XChaCha20-Poly1305-IETF (libsodium crypto_aead_xchacha20poly1305_ietf)",
+  "keyBytes": 32,
+  "nonceBytes": 24,
+  "cases": [
+    {
+      "name": "with-aad",
+      "key": "8c9012f54443d781ed1aaadf2697407fafd1c159e9ef5afa6a94ab98b055d7c6",
+      "nonce": "60e53266ceca7eaa33819d9c07aa10bcee212303cf4d90e4",
+      "aad": "706e2f76312f746573742d636f6e74657874",
+      "plaintext": "50726976617465204e6f74657320504f432d3036206b6e6f776e2d616e7377657220706c61696e746578742e",
+      "ciphertext": "c65c449f8fe2ac4163d55adb3e5c785472a07034507d6c7e5f665d2f06d70c78993306662d46b6de3c04f931f1a1dafa12831f7571b1242246611521"
+    },
+    {
+      "name": "empty",
+      "key": "8c9012f54443d781ed1aaadf2697407fafd1c159e9ef5afa6a94ab98b055d7c6",
+      "nonce": "60e53266ceca7eaa33819d9c07aa10bcee212303cf4d90e4",
+      "aad": "",
+      "plaintext": "",
+      "ciphertext": "fabc5ad79104a8341275b78b9705d729"
+    }
+  ]
+}
