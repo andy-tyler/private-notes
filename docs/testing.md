@@ -89,6 +89,19 @@ docker run --rm -v "$PWD:/repo" mcr.microsoft.com/dotnet/sdk:10.0 bash -c \
 
 KAT vectors are regenerated with `python tools/gen_vectors.py` (requires `pynacl` and `cbor2`).
 
+### POC-09 pairing and mailbox service
+
+Run from `spikes/POC-09` with .NET SDK `10.0.405`:
+
+```bash
+dotnet restore PrivateNotes.Poc09.slnx --locked-mode
+dotnet build PrivateNotes.Poc09.slnx -warnaserror
+dotnet test PrivateNotes.Poc09.slnx
+dotnet format PrivateNotes.Poc09.slnx --verify-no-changes --no-restore
+```
+
+Tests host the real ASP.NET Core service in-memory (`WebApplicationFactory`) against a temp `Pn:DataDir`; no network or device needed. `python3 tools/check_docs.py` covers the repo-level contract checks.
+
 ## Levels
 | Level | Covers |
 | --- | --- |

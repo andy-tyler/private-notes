@@ -44,9 +44,9 @@ P0 · Security · L · Depends: POC-01 · Status: Done
 Implement design/crypto.md constructions with committed vectors; store keys on Windows, Linux Secret Service and Android Keystore; clean restore. Evidence: `spikes/POC-06/RESULT.md` (23/23 tests pass on Windows and Linux incl. real gnome-keyring Secret Service round trip in Docker; Android Keystore compile-verified for net10.0-android, on-device run pending owner).
 
 ### POC-09 Build pairing and mailbox service prototype
-P0 · Rendezvous · M · Depends: POC-06 · Status: Todo
+P0 · Rendezvous · M · Depends: POC-06 · Status: Done
 
-Service implements api/openapi.yaml; contract, replay, revocation and no-plaintext tests pass.
+Service implements api/openapi.yaml; contract, replay, revocation and no-plaintext tests pass. Evidence: `spikes/POC-09/RESULT.md` (ASP.NET Core service over db/server.sql; 29/29 tests pass on Windows incl. OpenAPI contract match, replay/skew/revocation rejection, idempotent fan-out delivery, no-plaintext canary scan).
 
 ### POC-07 Prove sync when the sender is offline
 P0 · Sync · M · Depends: POC-09 · Status: Todo
