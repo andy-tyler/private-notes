@@ -1,0 +1,11 @@
+{
+  "algorithm": "Key hierarchy HKDF labels per docs/design/crypto.md",
+  "lmk": "aff7fad19bbfdf9b6c774e84e6f8a02dae323fdc6d812f423e265ce7138e25ba",
+  "dbKey": "76879430f1c65f36c81f553dae910408d561fc723e00db62732a424b0ccb0453",
+  "objectWrapKey": "e03712d46fa9b73ee48e695303e9eaa8d01e415b0458a2b96a413a8afe045869",
+  "recoverySecret": "cd9b185054ffe62050fe3fd9e61e4b75aba175c8664c55fbbeb0d1753f5876d7",
+  "recoveryKxSeed": "cccc2a6b75d2c563750da6182a3f04667e7df19a370f783c9eacb1a07454c7c7",
+  "recoveryKxPublic": "f4fed1985dcf058cbed454090b946daf39921cd41ef3716d324ca41cf0855718",
+  "authoritySeed": "f4a09458382c0de4c579d2b904dd874fef5653244ce0fa1629b8de44b5a9f9df",
+  "authorityPublic": "82466cdd327d0f91058763e56b7917f64170b204de87668b0fb5aeb2a3a15e07"
+}

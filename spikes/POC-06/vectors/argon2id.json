@@ -1,0 +1,13 @@
+{
+  "algorithm": "Argon2id13 via libsodium crypto_pwhash (lanes=1)",
+  "params": {
+    "opsLimit": 3,
+    "memLimitBytes": 67108864,
+    "degreeOfParallelism": 1,
+    "note": "NSec MemorySize is KiB: 65536"
+  },
+  "password": "correct horse battery staple",
+  "salt": "970cd902ef5f43ea6a32418a280f848f",
+  "outputBytes": 32,
+  "derivedKey": "d286b4672d24971f660f1cb16a1a74400b70031ea91ea55985b02f1f1f504957"
+}
