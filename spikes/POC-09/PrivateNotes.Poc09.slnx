@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PrivateNotes.Poc09.Service/PrivateNotes.Poc09.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PrivateNotes.Poc09.Tests/PrivateNotes.Poc09.Tests.csproj" />
+  </Folder>
+</Solution>
