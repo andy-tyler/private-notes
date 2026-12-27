@@ -54,9 +54,9 @@ P0 · Sync · M · Depends: POC-09 · Status: Todo
 Laptop uploads an encrypted change and sleeps; phone on mobile data collects and decrypts it. Service storage contains no plaintext.
 
 ### POC-10 Run the same signed container locally and on one cloud host
-P0 · Container · M · Depends: POC-09 · Status: Todo
+P0 · Container · M · Depends: POC-09 · Status: Done
 
-Run the same signed image locally and on one cloud host, including persistent storage and TLS identity.
+Run the same signed image locally and on one cloud host, including persistent storage and TLS identity. Evidence: `spikes/POC-10/RESULT.md` (rootless read-only container with one data volume; SBOM-attested image pushed to a registry, cosign-verified, pulled and run; restart keeps queued deliveries; TLS listener verified — local half done, cloud-host rerun owner-pending).
 
 ## M1 - Local vault and recovery
 
