@@ -47,7 +47,7 @@ Run from `spikes/POC-01` unless noted.
 
 ## Open risks and owner actions
 
-- POC-00 is still owner-run; G0 cannot pass until the owner reviews M0 results.
+- POC-00 completed by owner 2026-12-27: decision is **build** (see `spikes/POC-00/RESULT.md`).
 - Confirm D-09 (Android first phone) at G0.
 - Linux/Android launch confirmed by owner on 2026-12-23.
 - CI workflow needs a remote push before it can be observed.

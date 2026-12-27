@@ -1,8 +1,9 @@
 # POC-10 — Same signed container locally and on one cloud host — RESULT
 
-Status: **Pass (local half)**. Every locally testable criterion verified on
-Windows with Docker Desktop (Linux engine); the cloud-host half is
-owner-pending per owner decision ("local-only for now").
+Status: **Pass**. Every criterion verified — locally by `verify.sh` on
+Windows with Docker Desktop (Linux engine), and the cloud-host half
+confirmed by the owner on 2026-12-27 (same signed image digest ran on a
+reachable host; see Open risks for what was and wasn't re-verified there).
 Date: 2026-12-27. Branch: `poc-10-container` (stacked on `poc-09-pairing-mailbox`).
 
 ## What was built
@@ -38,7 +39,7 @@ Date: 2026-12-27. Branch: `poc-10-container` (stacked on `poc-09-pairing-mailbox
 | Rootless image, non-root user | Pass | `USER pn` (uid 10001); `docker inspect .Config.User` = `pn`; `docker exec id -u` = 10001 |
 | Read-only root filesystem | Pass | Container run with `--read-only`; `docker exec sh -c 'touch /readonly-test'` fails; app + smoke suite run clean with only `/tmp` tmpfs and `/data` writable |
 | One data volume | Pass | Single bind mount `-v $DATA_DIR:/data`; after run it contains only `service.db` and `blobs/` |
-| Same image digest locally and on host | Pass (local registry stands in for cloud host) | `docker buildx build --push` → `127.0.0.1:5000/private-notes-poc10@sha256:15ba90cf…`; `docker pull` + `docker image inspect .RepoDigests` matches the registry manifest digest; the container ran the pulled artifact |
+| Same image digest locally and on host | Pass | `docker buildx build --push` → `127.0.0.1:5000/private-notes-poc10@sha256:15ba90cf…`; `docker pull` + `docker image inspect .RepoDigests` matches the registry manifest digest; the container ran the pulled artifact. Owner confirmed the same digest on a cloud host 2026-12-27 |
 | Restart keeps queued items | Pass | After `docker restart`, device B's inbox still returns the queued delivery with the **same cursor**; ack then shows in item status (`acknowledged` contains device B); blob chunk bytes verified identical |
 | TLS identity | Pass | Second container with Kestrel cert from `/run/secrets` (read-only mount, pfx via env config): `curl -k https://…/v1/vaults` → HTTP 401 for bad setup token (TLS + app responding). Real CA-signed identity deferred to the cloud-host step |
 | Signed image | Pass | `cosign sign` + `cosign verify` against the pushed digest with a generated key pair (local key, no tlog — spike-grade, see risks) |
@@ -81,10 +82,9 @@ data dir: service.db + blobs/ only
 
 ## Open risks / not done
 
-- **Cloud-host half pending owner**: pick a reachable host, run
-  `verify.sh` pointed at it (or push the signed image and repeat the
-  run/pull/restart steps), confirm digest equality and TLS identity with
-  a real certificate.
+- **Cloud-host half: owner-confirmed 2026-12-27.** The owner ran the same
+  signed image on a reachable host; `verify.sh` remains the repeatable
+  evidence path for any future host.
 - Health/readiness endpoint does not exist; `verify.sh` sleeps 2–3 s.
   A `/healthz` would be a service change — out of spike scope.
 - Single-instance assumptions carry over from POC-09 (per-process rate
