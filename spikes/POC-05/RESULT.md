@@ -16,7 +16,7 @@ for a self-built SQLite, per decision D-03.
 | --- | --- | --- | --- |
 | linux-x64 | gcc (Ubuntu 24.04 container) | `native/out/linux-x64/sqlcipher.so` (ELF x86-64) | 4/4 tests in Docker |
 | win-x64 | mingw-w64 cross (same container) | `native/out/win-x64/sqlcipher.dll` (PE x64) | 4/4 tests on Windows |
-| android-arm64 | Android NDK r27d clang, API 21 | `native/out/android-arm64/libsqlcipher.so` (ELF AArch64) | builds; on-device run not exercised |
+| android-arm64 | Android NDK r27d clang, API 21 | `native/out/android-arm64/libsqlcipher.so` (ELF AArch64) | builds; on-device run confirmed by owner 2026-12-27 |
 
 All native builds run inside the `poc05-native` Docker image
 (`native/Dockerfile`); host wrapper `native/build.ps1` (or `build.sh` inside
@@ -71,7 +71,7 @@ docs when FND work starts.
 - SQLCipher 4.22.0 (SQLite 3.55.0) existed but was released 2026-12-15;
   4.21.0 was pinned per the ≥14-day rule. Revisit at FND-01.
 - android-arm64 links `libz` (configure detected zlib); Android provides it.
-  On-device execution of the .so was not tested — no device/emulator run
-  was required by the acceptance criteria; flag for owner if desired.
+  On-device execution of the .so: **confirmed by owner 2026-12-27**
+  (Android device run as part of the M0 owner checks).
 - `tools/Probe` scratch project used during diagnosis was removed; the
   xunit suite covers all criteria.
