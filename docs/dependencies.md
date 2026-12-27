@@ -19,5 +19,9 @@
 | Microsoft.Data.Sqlite | 10.0.16 | MIT | ADO.NET SQLite access for the sync service | Pinned in `spikes/POC-09` at POC-09 |
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.0 | MIT | In-memory service host for contract tests | Pinned in `spikes/POC-09` at POC-09 |
 | YamlDotNet | 18.1.2 | MIT | Parse `api/openapi.yaml` in contract tests | Pinned in `spikes/POC-09` at POC-09; 18.1.2 is a security fix (GHSA-r5w3-c3gf-w53h) released 2026-12-20, under 14 days old at adoption — test-only dependency on a trusted local file |
+| mcr.microsoft.com/dotnet/sdk + aspnet | 10.0 (digest-pinned) | MIT | Container build/runtime base images | Pinned by sha256 in `spikes/POC-10/Dockerfile` at POC-10 |
+| registry:2 | 2.x (Docker Official Image) | Apache-2.0 | Local registry for push/pull/sign verification | Used by `spikes/POC-10/verify.sh` at POC-10; throwaway, not shipped |
+| cosign | 3.1.7 | Apache-2.0 | Image signing/verification | External tool for `spikes/POC-10/verify.sh`; not shipped |
+| buildx syft scanner | stable-1 (bundled) | Apache-2.0 | SBOM attestation generation | Invoked via `docker buildx build --sbom=true` at POC-10 |
 | TipTap/ProseMirror | Only if D-02 selects it | Confirm at POC-03 | Editor | Candidate |
 | Joplin | External tool, not shipped | n/a | OneNote conversion | Owner use |
