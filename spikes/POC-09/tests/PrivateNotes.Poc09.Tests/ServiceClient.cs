@@ -46,11 +46,16 @@ public sealed class ServiceClient
         string method, string pathAndQuery, byte[]? body = null,
         TestDevice? device = null, string? vault = null,
         DateTimeOffset? time = null, string? nonce = null,
-        TestDevice? signer = null, string? signatureOverride = null)
+        TestDevice? signer = null, string? signatureOverride = null,
+        string contentType = "application/json")
     {
         var request = new HttpRequestMessage(new HttpMethod(method), pathAndQuery);
         if (body is not null)
+        {
             request.Content = new ByteArrayContent(body);
+            request.Content.Headers.ContentType =
+                new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        }
 
         if (device is not null)
         {
@@ -130,7 +135,8 @@ public sealed class ServiceClient
         => SendAsync("POST", $"/v1/vaults/{vault}/inbox/ack", Json(new { throughCursor }), device, vault);
 
     public Task<HttpResponseMessage> PutChunkAsync(TestDevice device, string vault, string blobId, int index, byte[] data)
-        => SendAsync("PUT", $"/v1/vaults/{vault}/blobs/{blobId}/chunks/{index}", data, device, vault);
+        => SendAsync("PUT", $"/v1/vaults/{vault}/blobs/{blobId}/chunks/{index}", data, device, vault,
+            contentType: "application/octet-stream");
 
     public async Task<byte[]?> GetChunkAsync(TestDevice device, string vault, string blobId, int index)
     {

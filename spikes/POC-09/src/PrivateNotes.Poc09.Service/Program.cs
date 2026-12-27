@@ -2,12 +2,18 @@ using PrivateNotes.Poc09.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var dataDir = builder.Configuration["Pn:DataDir"] ?? "data";
-var dbPath = Path.Combine(dataDir, "service.db");
-
-var schemaSql = LoadSchema();
-builder.Services.AddSingleton(new Store(dbPath, schemaSql));
-builder.Services.AddSingleton(new BlobStore(Path.Combine(dataDir, "blobs")));
+// Resolved lazily through DI so host-level configuration overrides
+// (e.g. WebApplicationFactory) are honoured.
+builder.Services.AddSingleton(sp =>
+{
+    var dataDir = sp.GetRequiredService<IConfiguration>()["Pn:DataDir"] ?? "data";
+    return new Store(Path.Combine(dataDir, "service.db"), LoadSchema());
+});
+builder.Services.AddSingleton(sp =>
+{
+    var dataDir = sp.GetRequiredService<IConfiguration>()["Pn:DataDir"] ?? "data";
+    return new BlobStore(Path.Combine(dataDir, "blobs"));
+});
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RateLimiter>();
 

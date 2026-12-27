@@ -16,5 +16,8 @@
 | NSec.Cryptography | 26.4.0 | MIT (libsodium) | Cryptography primitives | Pinned in `spikes/POC-06` at POC-06 |
 | Tmds.DBus | 0.95.2 | MIT | Secret Service (D-Bus) client | Pinned in `spikes/POC-06` at POC-06 |
 | System.Security.Cryptography.ProtectedData | 10.0.0 | MIT | Windows DPAPI | Pinned in `spikes/POC-06` at POC-06 |
+| Microsoft.Data.Sqlite | 10.0.16 | MIT | ADO.NET SQLite access for the sync service | Pinned in `spikes/POC-09` at POC-09 |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.0 | MIT | In-memory service host for contract tests | Pinned in `spikes/POC-09` at POC-09 |
+| YamlDotNet | 18.1.2 | MIT | Parse `api/openapi.yaml` in contract tests | Pinned in `spikes/POC-09` at POC-09; 18.1.2 is a security fix (GHSA-r5w3-c3gf-w53h) released 2026-12-20, under 14 days old at adoption — test-only dependency on a trusted local file |
 | TipTap/ProseMirror | Only if D-02 selects it | Confirm at POC-03 | Editor | Candidate |
 | Joplin | External tool, not shipped | n/a | OneNote conversion | Owner use |

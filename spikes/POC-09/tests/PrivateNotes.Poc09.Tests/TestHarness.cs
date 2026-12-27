@@ -63,8 +63,12 @@ public static class TestHarness
 
         return new VaultEnv
         {
-            Client = client, DeviceA = deviceA, DeviceB = deviceB,
-            VaultId = vaultId, InvitationId = invitationId, Chain = chain,
+            Client = client,
+            DeviceA = deviceA,
+            DeviceB = deviceB,
+            VaultId = vaultId,
+            InvitationId = invitationId,
+            Chain = chain,
         };
     }
 }

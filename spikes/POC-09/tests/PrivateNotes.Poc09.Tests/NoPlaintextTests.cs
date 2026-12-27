@@ -39,19 +39,29 @@ public class NoPlaintextTests : IClassFixture<ServiceFactory>
         (await env.Client.AckAsync(env.DeviceB, env.VaultId, entry.Cursor)).EnsureSuccessStatusCode();
 
         // Sanity: the ciphertext itself IS in the database (scan is meaningful).
-        var dbBytes = await File.ReadAllBytesAsync(Path.Combine(_factory.DataDir, "service.db"));
+        // The service holds the file open, so read with shared access.
+        var dbBytes = await ReadSharedAsync(Path.Combine(_factory.DataDir, "service.db"));
         Assert.True(Contains(dbBytes, item.Ciphertext), "expected ciphertext to be stored");
 
         // Scan every file under the data dir plus captured logs for the canary.
         foreach (var file in Directory.EnumerateFiles(_factory.DataDir, "*", SearchOption.AllDirectories))
         {
-            var bytes = await File.ReadAllBytesAsync(file);
+            var bytes = await ReadSharedAsync(file);
             Assert.False(Contains(bytes, canaryBytes), $"canary found in {file}");
         }
         foreach (var logEntry in _factory.Logs.Entries)
         {
             Assert.DoesNotContain(canary, logEntry, StringComparison.Ordinal);
         }
+    }
+
+    private static async Task<byte[]> ReadSharedAsync(string path)
+    {
+        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete);
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        return ms.ToArray();
     }
 
     private static bool Contains(byte[] haystack, byte[] needle)
