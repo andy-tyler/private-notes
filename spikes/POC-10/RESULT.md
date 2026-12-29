@@ -41,7 +41,7 @@ Date: 2026-12-27. Branch: `poc-10-container` (stacked on `poc-09-pairing-mailbox
 | One data volume | Pass | Single bind mount `-v $DATA_DIR:/data`; after run it contains only `service.db` and `blobs/` |
 | Same image digest locally and on host | Pass | `docker buildx build --push` → `127.0.0.1:5000/private-notes-poc10@sha256:15ba90cf…`; `docker pull` + `docker image inspect .RepoDigests` matches the registry manifest digest; the container ran the pulled artifact. Owner confirmed the same digest on a cloud host 2026-12-27 |
 | Restart keeps queued items | Pass | After `docker restart`, device B's inbox still returns the queued delivery with the **same cursor**; ack then shows in item status (`acknowledged` contains device B); blob chunk bytes verified identical |
-| TLS identity | Pass | Second container with Kestrel cert from `/run/secrets` (read-only mount, pfx via env config): `curl -k https://…/v1/vaults` → HTTP 401 for bad setup token (TLS + app responding). Real CA-signed identity deferred to the cloud-host step |
+| TLS identity | Pass | Second container with Kestrel cert from `/run/secrets` (read-only mount, pfx via env config): `curl -k https://…/v1/vaults` → HTTP 401 for bad setup token (TLS + app responding). The cloud-host run was owner-confirmed; certificate details were not recorded here |
 | Signed image | Pass | `cosign sign` + `cosign verify` against the pushed digest with a generated key pair (local key, no tlog — spike-grade, see risks) |
 | SBOM | Pass | buildx `--sbom=true` → `attestation-manifest` present in pushed image index (`imagetools inspect` shows `vnd.docker.reference.type: attestation-manifest`) |
 | Pinned dependencies | Pass | Base images pinned by sha256 digest; NuGet restore `--locked-mode`; Dockerfile.dockerignore limits context |
@@ -60,11 +60,10 @@ data dir: service.db + blobs/ only
 
 ## Interpretation decisions (flagged for review)
 
-- **Local `registry:2` substitutes for the cloud host.** Owner chose
-  "local-only for now"; the digest-equality, pull-and-run, signing and
-  persistence evidence all ran against a real registry over HTTP, so the
-  cloud-host rerun is a repeat of `verify.sh` against a reachable host —
-  no code changes expected.
+- **Local `registry:2` run is repeatable local evidence.** The owner
+  separately confirmed that the same signed image digest ran on a
+  reachable cloud host on 2026-12-27; `verify.sh` remains the repeatable
+  local evidence path.
 - **cosign v3 signing config**: an empty `signing-config.json` (no Rekor
   tlog, no Fulcio) is used so signatures are plain key-pair signatures.
   Production should decide on keyless Fulcio/Rekor vs. managed keys.
