@@ -110,7 +110,7 @@ Requires Docker, `cosign` on `PATH` (or `$COSIGN`), and `python` with `cbor2` + 
 bash spikes/POC-10/verify.sh
 ```
 
-The script builds the POC-09 service image with an SBOM attestation, pushes it to a throwaway local `registry:2`, signs and verifies it with a generated cosign key pair, then runs the pulled image with `--read-only`, a single `/data` bind mount and a `/tmp` tmpfs. `smoke.py` drives the real signed API (vault create, pairing, item upload, inbox, ack, blob chunk) and re-verifies persistence across `docker restart`, then checks a TLS listener. It prints `PASS`/`ok:` lines per criterion; evidence summary is in `spikes/POC-10/RESULT.md`.
+The script generates a self-signed certificate, builds the POC-09 service image with an SBOM attestation, pushes it to a throwaway local `registry:2`, pulls the exact manifest **by digest** (a hard check fails the run if the pulled repo digest does not match), signs and verifies it with a generated cosign key pair, then runs that image with `--read-only`, a single `/data` bind mount, a `/tmp` tmpfs and the TLS certificate mounted at `/run/secrets`. The image has no plaintext listener (`ASPNETCORE_URLS=https://+:8443` and it fails closed without a certificate), so `smoke.py` drives the real signed API over HTTPS (vault create, pairing, item upload, inbox, ack, blob chunk), re-verifies persistence across `docker restart`, and the script confirms a plaintext HTTP request to the port is refused. For loopback spike endpoints only, `smoke.py` exempts verification of the generated self-signed certificate; other endpoints retain normal certificate verification. It prints `PASS`/`ok:` lines per criterion; evidence summary is in `spikes/POC-10/RESULT.md`.
 
 ## Levels
 | Level | Covers |
