@@ -9,9 +9,9 @@ M0 task cards: tasks/M0.md. Cards for later milestones are written and reviewed 
 Exit: Build decision made; editor, database, keys and offline-sender sync proven.
 
 ### POC-00 Trial existing products
-P0 · Product · S · Depends: none · Status: Todo
+P0 · Product · S · Depends: none · Status: Done
 
-Use Anytype and Joplin for one week with non-sensitive notes; record failures and make a build/no-build decision.
+Use Anytype and Joplin for one week with non-sensitive notes; record failures and make a build/no-build decision. Evidence: `spikes/POC-00/RESULT.md` (owner trial; decision: **build**; Joplin OneNote import kept what matters — informs D-07).
 
 ### POC-01 Build the platform shell
 P0 · Platform · M · Depends: none · Status: Done
@@ -19,14 +19,14 @@ P0 · Platform · M · Depends: none · Status: Done
 Uno shell launches on Windows, Linux and Android; iOS compile check optional. Evidence: `spikes/POC-01/RESULT.md` (owner confirmed Windows, Linux and Android launches on 2026-12-23; CI workflow committed, execution pending remote).
 
 ### POC-02 Validate Linux desktop display compatibility
-P0 · Platform · M · Depends: POC-01 · Status: Todo
+P0 · Platform · M · Depends: POC-01 · Status: Done
 
-Test the intended Linux distributions, X11 and Wayland/XWayland environments, keyboard, clipboard, scaling and packaging. Document supported combinations.
+Test the intended Linux distributions, X11 and Wayland/XWayland environments, keyboard, clipboard, scaling and packaging. Document supported combinations. Evidence: `spikes/POC-02/RESULT.md` (owner-verified: Ubuntu 24.04 LTS on X11 and Wayland/XWayland; keyboard, clipboard, scaling, packaging all work).
 
 ### POC-03 Decide the editor
-P0 · Editor · L · Depends: POC-01 · Status: Todo
+P0 · Editor · L · Depends: POC-01 · Status: Done
 
-Pass requires: editable grid tables, clean paste, Tab and standard keys, phone keyboard/IME, undo and screen-reader use on first-release platforms. If RichEditBox fails, apply the same test to a web editor in a web view.
+Pass requires: editable grid tables, clean paste, Tab and standard keys, phone keyboard/IME, undo and screen-reader use on first-release platforms. If RichEditBox fails, apply the same test to a web editor in a web view. Evidence: `spikes/POC-03/RESULT.md` (owner-verified: RichEditBox passed every criterion on Windows, Linux and Android; TipTap fallback not needed — D-02 resolved to RichEditBox).
 
 ### POC-04 Define canonical document schema prototype
 P0 · Documents · L · Depends: POC-03 · Status: Todo
@@ -36,12 +36,12 @@ Round-trip a representative note between the app-owned versioned model and the c
 ### POC-05 Prove encrypted SQLite stack
 P0 · Persistence · L · Depends: POC-01 · Status: Done
 
-Build SQLCipher from pinned source for Windows, Linux and Android; wrong key fails; no plaintext in database or journals; FTS5 and backup work; licence notice. Evidence: `spikes/POC-05/RESULT.md` (SQLCipher 4.21.0 + OpenSSL 3.5.10 built for win-x64/linux-x64/android-arm64; 4/4 tests pass on Windows and Linux; android-arm64 artifact verified as AArch64 ELF, on-device run not exercised).
+Build SQLCipher from pinned source for Windows, Linux and Android; wrong key fails; no plaintext in database or journals; FTS5 and backup work; licence notice. Evidence: `spikes/POC-05/RESULT.md` (SQLCipher 4.21.0 + OpenSSL 3.5.10 built for win-x64/linux-x64/android-arm64; 4/4 tests pass on Windows and Linux; android-arm64 artifact verified as AArch64 ELF; owner confirmed on-device Android run 2026-12-27).
 
 ### POC-06 Validate key hierarchy and OS keystores
 P0 · Security · L · Depends: POC-01 · Status: Done
 
-Implement design/crypto.md constructions with committed vectors; store keys on Windows, Linux Secret Service and Android Keystore; clean restore. Evidence: `spikes/POC-06/RESULT.md` (23/23 tests pass on Windows and Linux incl. real gnome-keyring Secret Service round trip in Docker; Android Keystore compile-verified for net10.0-android, on-device run pending owner).
+Implement design/crypto.md constructions with committed vectors; store keys on Windows, Linux Secret Service and Android Keystore; clean restore. Evidence: `spikes/POC-06/RESULT.md` (23/23 tests pass on Windows and Linux incl. real gnome-keyring Secret Service round trip in Docker; owner confirmed Android Keystore on-device run 2026-12-27).
 
 ### POC-09 Build pairing and mailbox service prototype
 P0 · Rendezvous · M · Depends: POC-06 · Status: Done
@@ -49,14 +49,14 @@ P0 · Rendezvous · M · Depends: POC-06 · Status: Done
 Service implements api/openapi.yaml; contract, replay, revocation and no-plaintext tests pass. Evidence: `spikes/POC-09/RESULT.md` (ASP.NET Core service over db/server.sql; 29/29 tests pass on Windows incl. OpenAPI contract match, replay/skew/revocation rejection, idempotent fan-out delivery, no-plaintext canary scan).
 
 ### POC-07 Prove sync when the sender is offline
-P0 · Sync · M · Depends: POC-09 · Status: Todo
+P0 · Sync · M · Depends: POC-09 · Status: Done
 
-Laptop uploads an encrypted change and sleeps; phone on mobile data collects and decrypts it. Service storage contains no plaintext.
+Laptop uploads an encrypted change and sleeps; phone on mobile data collects and decrypts it. Service storage contains no plaintext. Evidence: `spikes/POC-07/RESULT.md` (owner-observed on real devices over TLS against the POC-10 container on a temporary host, 2026-12-27).
 
 ### POC-10 Run the same signed container locally and on one cloud host
 P0 · Container · M · Depends: POC-09 · Status: Done
 
-Run the same signed image locally and on one cloud host, including persistent storage and TLS identity. Evidence: `spikes/POC-10/RESULT.md` (rootless read-only container with one data volume; SBOM-attested image pushed to a registry, cosign-verified, pulled and run; restart keeps queued deliveries; TLS listener verified — local half done, cloud-host rerun owner-pending).
+Run the same signed image locally and on one cloud host, including persistent storage and TLS identity. Evidence: `spikes/POC-10/RESULT.md` (rootless read-only container with one data volume; SBOM-attested image pushed to a registry, cosign-verified, pulled and run; restart keeps queued deliveries; TLS listener verified; owner confirmed the cloud-host run 2026-12-27 — same signed image digest works locally and on the host).
 
 ## M1 - Local vault and recovery
 
