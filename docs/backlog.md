@@ -29,9 +29,9 @@ P0 · Editor · L · Depends: POC-01 · Status: Done
 Pass requires: editable grid tables, clean paste, Tab and standard keys, phone keyboard/IME, undo and screen-reader use on first-release platforms. If RichEditBox fails, apply the same test to a web editor in a web view. Evidence: `spikes/POC-03/RESULT.md` (owner-verified: RichEditBox passed every criterion on Windows, Linux and Android; TipTap fallback not needed — D-02 resolved to RichEditBox).
 
 ### POC-04 Define canonical document schema prototype
-P0 · Documents · L · Depends: POC-03 · Status: Todo
+P0 · Documents · L · Depends: POC-03 · Status: Done
 
-Round-trip a representative note between the app-owned versioned model and the chosen editor. Markdown export reports unsupported formatting.
+Round-trip a representative note between the app-owned versioned model and the chosen editor. Markdown export reports unsupported formatting. Evidence: `spikes/POC-04/RESULT.md` (canonical model + validator for `schemas/document.v1.json`; RTF codec with metadata anchors; 7/7 fixtures lossless through a real RichEditBox; unknown nodes preserved; Markdown loss report).
 
 ### POC-05 Prove encrypted SQLite stack
 P0 · Persistence · L · Depends: POC-01 · Status: Done

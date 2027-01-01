@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "plain " },
+        { "type": "text", "text": "bold", "marks": [{ "type": "bold" }] },
+        { "type": "text", "text": " " },
+        { "type": "text", "text": "italic", "marks": [{ "type": "italic" }] },
+        { "type": "text", "text": " " },
+        { "type": "text", "text": "underline", "marks": [{ "type": "underline" }] },
+        { "type": "text", "text": " " },
+        { "type": "text", "text": "strike", "marks": [{ "type": "strike" }] },
+        { "type": "text", "text": " " },
+        { "type": "text", "text": "code", "marks": [{ "type": "code" }] },
+        { "type": "text", "text": " " },
+        { "type": "text", "text": "link", "marks": [{ "type": "link", "attrs": { "href": "https://example.com/docs" } }] },
+        { "type": "text", "text": " " },
+        { "type": "text", "text": "bi", "marks": [{ "type": "bold" }, { "type": "italic" }] },
+        { "type": "text", "text": " " },
+        { "type": "text", "text": "all", "marks": [{ "type": "bold" }, { "type": "italic" }, { "type": "underline" }, { "type": "strike" }] }
+      ]
+    }
+  ]
+}

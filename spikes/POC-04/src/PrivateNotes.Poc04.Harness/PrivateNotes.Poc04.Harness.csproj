@@ -1,0 +1,25 @@
+<Project Sdk="Uno.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-desktop</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <ApplicationTitle>PrivateNotes.Poc04.Harness</ApplicationTitle>
+    <ApplicationId>com.companyname.privatenotes-poc04-harness</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationPublisher>PrivateNotes.Poc04</ApplicationPublisher>
+    <Description>POC-04 RichEditBox round-trip harness.</Description>
+
+    <UnoFeatures>
+      Skia;
+    </UnoFeatures>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PrivateNotes.Poc04.Documents\PrivateNotes.Poc04.Documents.csproj" />
+  </ItemGroup>
+</Project>

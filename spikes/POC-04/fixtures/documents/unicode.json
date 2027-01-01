@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "café naïve façade" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "tab\there newline-less" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "emoji 😀🎉 and — dash – en ‘quote’ “double” • bullet" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "backslash \\ brace { } and \"quotes\"" }
+      ]
+    }
+  ]
+}

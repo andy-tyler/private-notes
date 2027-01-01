@@ -1,0 +1,12 @@
+{
+  // Pins the .NET SDK; also registers the Uno SDK version used by the
+  // desktop harness, matching spikes/POC-01.
+  "msbuild-sdks": {
+    "Uno.Sdk": "7.0.22"
+  },
+  "sdk": {
+    "version": "10.0.405",
+    "rollForward": "disable",
+    "allowPrerelease": false
+  }
+}

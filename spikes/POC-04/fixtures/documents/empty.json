@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph"
+    },
+    {
+      "type": "codeBlock"
+    },
+    {
+      "type": "blockquote",
+      "content": []
+    },
+    {
+      "type": "table",
+      "content": []
+    },
+    {
+      "type": "orderedList",
+      "content": []
+    },
+    {
+      "type": "taskList",
+      "content": []
+    }
+  ]
+}
