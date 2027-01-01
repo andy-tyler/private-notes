@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 # POC-10 verification: build the service image, sign it with cosign,
-# run it rootless with a read-only root filesystem and one data volume,
-# prove a restart keeps queued deliveries, and confirm HTTPS works.
+# run it rootless with a read-only root filesystem, one data volume and
+# the mandatory TLS listener, prove a restart keeps queued deliveries,
+# and confirm there is no plaintext HTTP endpoint.
 #
 # Usage: bash spikes/POC-10/verify.sh
-# Requires: docker, python3 with cbor2 + pynacl, cosign on PATH (or $COSIGN).
+# Requires: docker, python with cbor2 + pynacl, cosign on PATH (or $COSIGN).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 IMAGE="localhost/private-notes-poc10:spike"
-REGISTRY_IMAGE="127.0.0.1:5000/private-notes-poc10:1"
+REGISTRY_REPO="127.0.0.1:5000/private-notes-poc10"
+REGISTRY_IMAGE="$REGISTRY_REPO:1"
 NAME="poc10-smoke"
 REGNAME="poc10-registry"
-PORT=18080
-HTTPS_PORT=18443
+PORT=18443
+BASE="https://127.0.0.1:$PORT"
 SETUP_TOKEN="poc10-setup-token-not-a-secret"
 COSIGN="${COSIGN:-cosign}"
 
@@ -24,7 +26,7 @@ DATA_DIR="$(cygpath -m "$(mktemp -d)")"
 STATE_FILE="$(mktemp -u --suffix=.json)"
 KEYDIR="$(mktemp -d)"
 CERTDIR="$(cygpath -m "$(mktemp -d)")"
-mkdir -p "$DATA_DIR"
+mkdir -p "$DATA_DIR" "$CERTDIR/secrets"
 
 cleanup() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
@@ -36,6 +38,15 @@ trap cleanup EXIT
 
 step() { printf '\n=== %s ===\n' "$*"; }
 
+step "generate self-signed TLS certificate (image has no plaintext listener)"
+MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 \
+  -keyout "$CERTDIR/key.pem" -out "$CERTDIR/cert.pem" \
+  -days 1 -nodes -subj "/CN=localhost" >/dev/null 2>&1
+MSYS_NO_PATHCONV=1 openssl pkcs12 -export -out "$CERTDIR/secrets/tls.pfx" \
+  -inkey "$CERTDIR/key.pem" -in "$CERTDIR/cert.pem" \
+  -passout pass:poc10 >/dev/null 2>&1
+[ -f "$CERTDIR/secrets/tls.pfx" ]
+
 step "build image with SBOM attestation and publish to local registry"
 docker rm -f "$REGNAME" >/dev/null 2>&1 || true
 docker run -d --name "$REGNAME" -p 127.0.0.1:5000:5000 registry:2 >/dev/null
@@ -46,16 +57,25 @@ done
 docker buildx build --sbom=true --provenance=false \
   -f "$HERE/Dockerfile" -t "$REGISTRY_IMAGE" --push "$REPO" >/dev/null
 MANIFEST_DIGEST="$(docker buildx imagetools inspect "$REGISTRY_IMAGE" --format '{{.Manifest.Digest}}')"
-DIGEST="$REGISTRY_IMAGE@$MANIFEST_DIGEST"
+DIGEST="$REGISTRY_REPO@$MANIFEST_DIGEST"
 echo "registry digest: $DIGEST"
 docker buildx imagetools inspect "$REGISTRY_IMAGE" | grep -iE "attestation|sbom" || true
-# Run the exact artifact the registry serves: pull it and tag for the run steps.
-docker pull "$REGISTRY_IMAGE" >/dev/null
-docker tag "$REGISTRY_IMAGE" "$IMAGE"
-IMAGE_ID="$(docker image inspect "$IMAGE" --format '{{.Id}}')"
+
+step "pull the exact artifact by digest (never the mutable tag)"
+docker pull "$DIGEST" >/dev/null
+IMAGE_ID="$(docker image inspect "$DIGEST" --format '{{.Id}}')"
+# RepoDigests records repo@digest without the tag, so compare against the
+# tagless ref; a mismatch here means the pulled bytes are not the signed
+# manifest and the run must not proceed.
+EXPECTED_REFDIGEST="$DIGEST"
+PULLED_REFDIGEST="$(docker image inspect "$DIGEST" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -F "$EXPECTED_REFDIGEST" || true)"
+if [ -z "$PULLED_REFDIGEST" ]; then
+  echo "FAIL: pulled image repo digest does not match the registry manifest digest"
+  exit 1
+fi
+echo "ok: pulled image repo digest matches registry manifest digest ($PULLED_REFDIGEST)"
+docker tag "$IMAGE_ID" "$IMAGE"
 echo "pulled image ID: $IMAGE_ID"
-PULLED_REFDIGEST="$(docker image inspect "$IMAGE" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep "$MANIFEST_DIGEST" || true)"
-[ -n "$PULLED_REFDIGEST" ] && echo "ok: pulled image repo digest matches registry manifest digest"
 
 step "sign image with cosign (local key pair, no transparency log)"
 export COSIGN_PASSWORD="poc10-test-only"
@@ -68,14 +88,16 @@ export COSIGN_PASSWORD="poc10-test-only"
   --rekor-threshold=0 "$DIGEST"
 echo "signature verified"
 
-step "run container: non-root, read-only rootfs, one data volume, tmpfs /tmp"
+step "run container: non-root, read-only rootfs, one data volume, tmpfs /tmp, TLS only"
 docker run -d --name "$NAME" --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  -p 127.0.0.1:$PORT:8080 \
+  -p 127.0.0.1:$PORT:8443 \
   -v "$DATA_DIR:/data" \
+  -v "$CERTDIR/secrets:/run/secrets:ro" \
+  -e "ASPNETCORE_Kestrel__Certificates__Default__Password=poc10" \
   -e "Pn__SetupToken=$SETUP_TOKEN" \
   "$IMAGE" >/dev/null
-sleep 2
+sleep 3
 
 step "container hardening checks"
 RUN_USER="$(docker inspect --format '{{.Config.User}}' "$IMAGE")"
@@ -90,43 +112,29 @@ UID_IN_CONTAINER="$(docker exec "$NAME" id -u)"
 echo "runtime uid: $UID_IN_CONTAINER"
 [ "$UID_IN_CONTAINER" != "0" ]
 
-step "smoke test: vault, pairing, signed item upload, inbox"
-python "$HERE/smoke.py" setup "http://127.0.0.1:$PORT" "$STATE_FILE" "$SETUP_TOKEN"
+step "smoke test over TLS: vault, pairing, signed item upload, inbox"
+python "$HERE/smoke.py" setup "$BASE" "$STATE_FILE" "$SETUP_TOKEN"
 
 step "restart container (same data volume)"
 docker restart "$NAME" >/dev/null
-sleep 2
+sleep 3
 
 step "verify queued delivery, ack and blob survived restart"
-python "$HERE/smoke.py" verify "http://127.0.0.1:$PORT" "$STATE_FILE"
+python "$HERE/smoke.py" verify "$BASE" "$STATE_FILE"
 
-step "HTTPS check: self-signed cert, TLS listener"
-printf 'ASPNETCORE_URLS=https://+:8443\nASPNETCORE_Kestrel__Certificates__Default__Path=/run/secrets/cert.pfx\nASPNETCORE_Kestrel__Certificates__Default__Password=poc10\n' > "$CERTDIR/env"
-MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 \
-  -keyout "$CERTDIR/key.pem" -out "$CERTDIR/cert.pem" \
-  -days 1 -nodes -subj "/CN=localhost" >/dev/null 2>&1
-# Kestrel needs a pfx; convert.
-MSYS_NO_PATHCONV=1 openssl pkcs12 -export -out "$CERTDIR/cert.pfx" \
-  -inkey "$CERTDIR/key.pem" -in "$CERTDIR/cert.pem" \
-  -passout pass:poc10 >/dev/null 2>&1
-[ -f "$CERTDIR/cert.pfx" ]
-docker rm -f "${NAME}-tls" >/dev/null 2>&1 || true
-docker run -d --name "${NAME}-tls" --read-only \
-  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  -p 127.0.0.1:$HTTPS_PORT:8443 \
-  -v "$DATA_DIR:/data" \
-  -v "$CERTDIR:/run/secrets:ro" \
-  --env-file "$CERTDIR/env" \
-  -e "Pn__SetupToken=$SETUP_TOKEN" \
-  "$IMAGE" >/dev/null
-sleep 3
+step "transport checks: TLS required, no plaintext HTTP"
 CODE="$(curl -sk -o /dev/null -w '%{http_code}' -X POST \
-  "https://127.0.0.1:$HTTPS_PORT/v1/vaults" \
+  "$BASE/v1/vaults" \
   -H 'Content-Type: application/json' \
   -d '{"setupToken":"wrong","vaultId":"x","genesisEntry":"AA=="}')"
 echo "TLS vault-create probe returned HTTP $CODE (expect 401 for bad token -> TLS+app working)"
 [ "$CODE" = "401" ]
-docker rm -f "${NAME}-tls" >/dev/null 2>&1 || true
+if curl -s --max-time 3 -o /dev/null "http://127.0.0.1:$PORT/v1/vaults"; then
+  echo "FAIL: plaintext HTTP request to the service port succeeded"
+  exit 1
+else
+  echo "ok: plaintext HTTP to the TLS port refused"
+fi
 
 step "data volume contents (single writable path)"
 ls -la "$DATA_DIR"

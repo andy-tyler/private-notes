@@ -54,9 +54,9 @@ P0 · Sync · M · Depends: POC-09 · Status: Done
 Laptop uploads an encrypted change and sleeps; phone on mobile data collects and decrypts it. Service storage contains no plaintext. Evidence: `spikes/POC-07/RESULT.md` (owner-observed on real devices over TLS against the POC-10 container on a temporary host, 2026-12-27).
 
 ### POC-10 Run the same signed container locally and on one cloud host
-P0 · Container · M · Depends: POC-09 · Status: Done
+P0 · Container · M · Depends: POC-09 · Status: In progress
 
-Run the same signed image locally and on one cloud host, including persistent storage and TLS identity. Evidence: `spikes/POC-10/RESULT.md` (rootless read-only container with one data volume; SBOM-attested image pushed to a registry, cosign-verified, pulled and run; restart keeps queued deliveries; TLS listener verified; owner confirmed the cloud-host run 2026-12-27 — same signed image digest works locally and on the host).
+Run the same signed image locally and on one cloud host, including persistent storage and TLS identity. Evidence: `spikes/POC-10/RESULT.md` (hardened HTTPS-only and digest-strict implementation; local `verify.sh` passed for digest `sha256:ed8914bc…`; the cloud-host rerun is pending. The prior owner confirmation applies to the pre-hardening digest `sha256:15ba90cf…`).
 
 ## M1 - Local vault and recovery
 

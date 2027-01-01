@@ -1,6 +1,14 @@
 *
+!spikes/
+!spikes/POC-06/
+!spikes/POC-06/src/
+!spikes/POC-06/src/PrivateNotes.Poc06.Crypto/
 !spikes/POC-06/src/PrivateNotes.Poc06.Crypto/**
+!spikes/POC-09/
+!spikes/POC-09/src/
+!spikes/POC-09/src/PrivateNotes.Poc09.Service/
 !spikes/POC-09/src/PrivateNotes.Poc09.Service/**
+!db/
 !db/server.sql
 **/bin/**
 **/obj/**

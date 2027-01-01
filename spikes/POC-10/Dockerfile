@@ -28,8 +28,9 @@ RUN groupadd --system --gid 10001 pn \
 
 ENV Pn__DataDir=/data \
     DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
-    ASPNETCORE_HTTP_PORTS=8080
+    ASPNETCORE_URLS=https://+:8443 \
+    ASPNETCORE_Kestrel__Certificates__Default__Path=/run/secrets/tls.pfx
 USER pn
-EXPOSE 8080
+EXPOSE 8443
 VOLUME ["/data"]
 ENTRYPOINT ["dotnet", "PrivateNotes.Poc09.Service.dll"]
