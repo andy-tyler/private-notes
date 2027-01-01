@@ -102,6 +102,27 @@ dotnet format PrivateNotes.Poc09.slnx --verify-no-changes --no-restore
 
 Tests host the real ASP.NET Core service in-memory (`WebApplicationFactory`) against a temp `Pn:DataDir`; no network or device needed. `python3 tools/check_docs.py` covers the repo-level contract checks.
 
+### POC-04 document schema
+
+Run from `spikes/POC-04` with .NET SDK `10.0.405` (`global.json` also pins `Uno.Sdk` `7.0.22`):
+
+```bash
+dotnet restore PrivateNotes.Poc04.slnx --locked-mode
+dotnet build PrivateNotes.Poc04.slnx -warnaserror
+dotnet test PrivateNotes.Poc04.slnx
+dotnet format PrivateNotes.Poc04.slnx --verify-no-changes --no-restore
+```
+
+Editor round-trip (real `RichEditBox`, Windows desktop; writes engine RTF and `roundtrip-report.json`):
+
+```bash
+dotnet build src/PrivateNotes.Poc04.Harness -f net10.0-desktop
+./src/PrivateNotes.Poc04.Harness/bin/Debug/net10.0-desktop/PrivateNotes.Poc04.Harness.exe \
+  roundtrip fixtures/documents fixtures/editor-rtf-roundtrip
+```
+
+Pass arguments space-separated and unquoted — a single quoted argument arrives with embedded quote characters and the mode switch will not match. `python3 tools/check_docs.py` covers the repo-level contract checks.
+
 ### POC-10 service container
 
 Requires Docker, `cosign` on `PATH` (or `$COSIGN`), and `python` with `cbor2` + `pynacl`. Run from the repo root:

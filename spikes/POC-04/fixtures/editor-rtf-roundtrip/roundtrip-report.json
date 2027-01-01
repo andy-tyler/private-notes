@@ -1,0 +1,34 @@
+{
+  "fixtures": 7,
+  "lossless": 7,
+  "results": [
+    {
+      "fixture": "blocks",
+      "lossless": true
+    },
+    {
+      "fixture": "empty",
+      "lossless": true
+    },
+    {
+      "fixture": "inline",
+      "lossless": true
+    },
+    {
+      "fixture": "lists",
+      "lossless": true
+    },
+    {
+      "fixture": "marks",
+      "lossless": true
+    },
+    {
+      "fixture": "table",
+      "lossless": true
+    },
+    {
+      "fixture": "unicode",
+      "lossless": true
+    }
+  ]
+}

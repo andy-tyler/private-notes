@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "see " },
+        {
+          "type": "noteLink",
+          "attrs": { "noteId": "note-abc-123" },
+          "content": [
+            { "type": "text", "text": "the other note", "marks": [{ "type": "italic" }] }
+          ]
+        },
+        { "type": "text", "text": " and " },
+        { "type": "hardBreak" },
+        { "type": "text", "text": "after break" }
+      ]
+    },
+    {
+      "type": "noteLink",
+      "attrs": { "noteId": "note-def-456" },
+      "content": [
+        { "type": "text", "text": "block level link" }
+      ]
+    },
+    {
+      "type": "image",
+      "attrs": { "attachmentId": "att-img-001", "alt": "diagram" }
+    },
+    {
+      "type": "attachment",
+      "attrs": { "attachmentId": "att-file-002", "name": "report.pdf" }
+    },
+    {
+      "type": "unknown",
+      "attrs": {
+        "raw": "{\"type\":\"futureWidget\",\"version\":2,\"payload\":{\"x\":1}}"
+      }
+    },
+    {
+      "type": "paragraph"
+    }
+  ]
+}

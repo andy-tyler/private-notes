@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": { "level": 2 },
+      "content": [
+        { "type": "text", "text": "Section title" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "first line" },
+        { "type": "hardBreak" },
+        { "type": "text", "text": "second line" }
+      ]
+    },
+    {
+      "type": "codeBlock",
+      "attrs": { "language": "csharp" },
+      "content": [
+        { "type": "text", "text": "var x = 1;" },
+        { "type": "hardBreak" },
+        { "type": "text", "text": "return x;" }
+      ]
+    },
+    {
+      "type": "horizontalRule"
+    },
+    {
+      "type": "blockquote",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "quoted text", "marks": [{ "type": "italic" }] }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "second quote para" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "attrs": { "level": 4 },
+      "content": [
+        { "type": "text", "text": "Deep heading" }
+      ]
+    }
+  ]
+}
