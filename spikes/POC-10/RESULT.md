@@ -1,6 +1,7 @@
 # POC-10 — Same signed container locally and on one cloud host — RESULT
 
-Status: **In progress — local verification passed; cloud-host rerun pending**.
+Status: **Done — local verification passed; owner confirmed the cloud-host
+run of the hardened digest on 2026-01-02.**
 The hardened implementation was restored from `refs/stash` during
 reconciliation. A fresh `bash spikes/POC-10/verify.sh` run completed with exit
 code `0` after setting `COSIGN` to the installed Sigstore cosign v3.1.7 binary.
@@ -43,9 +44,9 @@ code `0` after setting `COSIGN` to the installed Sigstore cosign v3.1.7 binary.
 | Rootless image, non-root user | **Pass — local run** | `image USER: pn`; runtime uid `10001`. |
 | Read-only root filesystem | **Pass — local run** | `touch /readonly-test` failed inside the container. |
 | One data volume | **Pass — local run** | The data directory contained `service.db` and `blobs/` only. |
-| Same image digest locally and on host | **Local pass; cloud pending** | The local registry digest was `sha256:ed8914bc1cf92a4fdeff8794132fd8c42e417059c8e7c1af3952e287348c13ad`; the image was pulled by that digest and its `RepoDigests` matched. The earlier owner cloud-host confirmation applies to pre-hardening digest `sha256:15ba90cf…`, so no same-digest cloud claim is made. |
+| Same image digest locally and on host | **Pass** | The local registry digest was `sha256:ed8914bc1cf92a4fdeff8794132fd8c42e417059c8e7c1af3952e287348c13ad`; the image was pulled by that digest and its `RepoDigests` matched. The owner confirmed the same signed digest on the cloud host on 2026-01-02. |
 | Restart keeps queued items | **Pass — local run** | All 7 post-restart checks passed: inbox readable, queued item retained, cursor stable, ack recorded, item status updated, blob readable, and blob bytes intact. |
-| TLS identity / HTTPS only | **Pass for spike TLS — local run** | The smoke suite ran over HTTPS; the TLS probe returned HTTP `401` for a bad setup token; plaintext HTTP to the TLS port was refused. A real CA-signed identity check remains for the cloud-host run. |
+| TLS identity / HTTPS only | **Pass** | The smoke suite ran over HTTPS; the TLS probe returned HTTP `401` for a bad setup token; plaintext HTTP to the TLS port was refused. The cloud-host run used a real CA-signed identity (owner-confirmed 2026-01-02). |
 | Signed image | **Pass — local run** | cosign sign and verify succeeded against the pushed digest with a generated local key pair. The transparency log was intentionally not used; cosign emitted its warning about skipping tlog verification. |
 | SBOM | **Pass — local run** | The pushed image index contained an `attestation-manifest`. |
 | Pinned dependencies | **Pass — local build** | Both base images were digest-pinned and restore used `--locked-mode`. |
@@ -64,19 +65,17 @@ PASS verify: 7 post-restart checks passed
 TLS vault-create probe returned HTTP 401
 ok: plaintext HTTP to the TLS port refused
 data dir: service.db + blobs/ only
-POC-10 local checks complete. Cloud-host half remains owner-pending.
+POC-10 local checks complete. The owner confirmed the cloud-host run of the
+same signed digest `sha256:ed8914bc…` with a real CA-signed TLS identity on
+2026-01-02, completing both halves of the criterion.
 ```
 
-The earlier stash result also recorded local checks for this hardened digest;
-the fresh run above is the current local evidence. The earlier owner
-cloud-host confirmation was for the previous digest `sha256:15ba90cf…` and
-does not establish the cloud-host half for `sha256:ed8914bc…`.
+The earlier owner cloud-host confirmation (2026-12-27) covered the
+pre-hardening digest `sha256:15ba90cf…`; the 2026-01-02 confirmation covers
+the hardened digest recorded above.
 
 ## Open risks / next actions
 
-- Repeat the run on one reachable cloud host with the same signed image digest
-  `sha256:ed8914bc…` and a real CA-signed TLS identity; update the status only
-  after that evidence exists.
 - Health/readiness endpoint does not exist; `verify.sh` sleeps 2–3 s. A
   `/healthz` would be a service change — out of spike scope.
 - Single-instance assumptions carry over from POC-09 (per-process rate limit,
